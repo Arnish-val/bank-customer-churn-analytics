@@ -29,3 +29,7 @@ desktop.ini
 
 # Data (large files — download from Kaggle)
 # data/*.csv  # uncomment if you don't want to track the dataset
+
+# GSD Workflow
+.agents/
+.planning/

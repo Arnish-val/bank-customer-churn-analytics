@@ -78,7 +78,7 @@ Retail banks lose significant revenue to customer churn. Acquiring a new custome
 | Campaign Cost per Customer | $100 |
 | Retention Success Rate | 15% |
 
-Under these assumptions, targeting high-risk customers with retention outreach yields a strong positive net impact, with campaign ROI exceeding 100% at baseline retention rates.
+Under these scenario assumptions, targeting high-risk customers with retention outreach is projected to yield a positive net impact, with campaign ROI estimated to exceed 100% at baseline retention rates.
 
 ---
 
