@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\geometry{a4paper, margin=1in}
+
+\title{Customer Churn Prediction \& Retention Analytics for Retail Banking}
+\author{Data Science Portfolio Project}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Executive Summary}
+This project implements an end-to-end decision-support solution designed to predict customer churn, identify key drivers of attrition, segment customers by risk, and estimate the business impact of targeted retention campaigns. Utilizing a retail banking dataset of $10,000$ customers, the pipeline transitions from raw data to calibrated probability forecasting, and finally to estimated financial campaign outcomes.
+
+\section{Methodology \& Model Development}
+To address moderate class imbalance ($4:1$ ratio of active to churned customers), synthetic oversampling (SMOTE) was rejected to maintain probability calibration. Instead, class balancing was handled algorithmically via loss function weighting. 
+
+We compared a baseline Logistic Regression model with a gradient-boosted decision tree classifier (XGBoost). The models were trained and validated using a stratified $80/20$ train-test split, with the baseline model utilizing standard scaled features. 
+
+\section{Model Performance Evaluation}
+Model performance was evaluated across standard classification metrics. Accuracy was rejected as the primary metric due to class imbalance; instead, the Area Under the Receiver Operating Characteristic curve (ROC-AUC) served as the primary optimization metric.
+
+\begin{table}[htbp]
+\centering
+\caption{Model Performance Metrics Comparison on Test Set}
+\label{tab:model_comparison}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\midrule
+Logistic Regression (Baseline) & 0.7771 & 0.3872 & 0.7002 & 0.4987 \\
+\textbf{XGBoost (Best Model)}  & \textbf{0.8548} & \textbf{0.5143} & \textbf{0.7076} & \textbf{0.5957} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The XGBoost model achieved a final ROC-AUC of $0.8548$. Recall was prioritized over precision during model threshold tuning to reflect the asymmetrical business cost of false negatives (losing a customer vs. sending an unnecessary retention offer).
+
+\section{SHAP Explainability Analysis}
+Feature contribution was measured using SHAP (SHapley Additive exPlanations) values to explain individual predictions. The top five drivers driving the churn probability globally are:
+\begin{enumerate}
+    \item \textbf{Age:} Older customers exhibit significantly higher attrition rates.
+    \item \textbf{Number of Products:} Customers with 3--4 products show a sharp increase in churn probability.
+    \item \textbf{Activity Status:} Inactive membership is a major leading indicator of churn.
+    \item \textbf{Geography (Germany):} Regional operational issues drive double the churn compared to France or Spain.
+    \item \textbf{Account Balance:} Higher balance customers are at elevated risk, representing high-value revenue leakage.
+\end{enumerate}
+
+\section{Scenario-Based Business Impact \& ROI}
+A targeted retention campaign was simulated on the test set ($N_{\text{test}} = 2,000$ customers) using the XGBoost model. High-risk customers were defined as those with predicted churn probability $p \ge 0.60$. Financial outcomes were calculated based on the following scenario assumptions:
+\begin{itemize}
+    \item \textbf{Average Customer Lifetime Value (CLV):} \$5,000
+    \item \textbf{Retention Campaign Cost per Customer:} \$100
+    \item \textbf{Retention Campaign Success Rate:} 15\%
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Estimated Business Impact and Campaign ROI}
+\label{tab:business_impact}
+\begin{tabular}{lr}
+\toprule
+\textbf{Metric} & \textbf{Estimated Value} \\
+\midrule
+Total Test Set Customers & 2,000 \\
+Targeted High-Risk Customers ($p \ge 0.60$) & 417 \\
+Model Precision at $0.60$ Threshold & 61.63\% \\
+Expected Churners in Targeted Pool & 257 \\
+Expected Customers Saved (at 15\% success rate) & 38 \\
+\midrule
+Projected Value of Saved Customers & \$190,000 \\
+Campaign Cost & \$41,700 \\
+\textbf{Projected Net Savings} & \textbf{\$148,300} \\
+\textbf{Estimated Campaign ROI} & \textbf{355.64\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under these assumptions, targeting the high-risk customer pool of $417$ individuals yields an estimated net savings of \textbf{\$148,300} with a campaign ROI of \textbf{355.64\%}. Sensitivity analysis indicates that the campaign remains net-positive even if the campaign success rate drops to 5\%.
+
+\end{document}
